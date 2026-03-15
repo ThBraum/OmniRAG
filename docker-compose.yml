@@ -1,0 +1,76 @@
+services:
+  mongodb:
+    image: mongo:7
+    container_name: omnirag-mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: omnirag-ollama
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+
+  ollama-init:
+    image: ollama/ollama:latest
+    container_name: omnirag-ollama-init
+    depends_on:
+      - ollama
+    restart: "no"
+    entrypoint: ["/bin/sh", "-c"]
+    command: >
+      "
+      set -e;
+      echo 'Aguardando Ollama subir...';
+      until ollama -v >/dev/null 2>&1; do sleep 2; done;
+      echo 'Baixando modelos necessários...';
+      ollama pull nomic-embed-text;
+      ollama pull qwen2.5:3b-instruct;
+      echo 'Modelos prontos.';
+      "
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+
+  backend:
+    build:
+      context: ./backend
+    container_name: omnirag-backend
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env.example
+    environment:
+      MONGO_URI: mongodb://mongodb:27017
+      MONGO_DB: omnirag
+      UPLOAD_DIR: /app/data/uploads
+    depends_on:
+      - mongodb
+      - ollama
+      - ollama-init
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend/data:/app/data
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: omnirag-frontend
+    restart: unless-stopped
+    environment:
+      VITE_API_BASE_URL: http://localhost:8000
+    depends_on:
+      - backend
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend/src:/app/src
+
+volumes:
+  mongodb_data:
+  ollama_data:

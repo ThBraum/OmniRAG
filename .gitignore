@@ -1,0 +1,68 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.venv/
+node_modules/
+dist/
+.env
+.DS_Store
+
+# IDEs / editors
+.vscode/
+.idea/
+
+# Python packaging / build
+*.egg-info/
+
+# Editor configs
+.vscode/
+.idea/
+
+# Top-level OS/files
+.DS_Store
+*.log
+
+# Packaging / build artifacts (repo-wide)
+*.egg-info/
+pip-wheel-metadata/
+build/
+dist/
+wheelhouse/
+
+# Test / coverage reports
+.coverage
+coverage.xml
+htmlcov/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Docker (local override)
+docker-compose.override.yml
+
+# Backend-specific files
+backend/data/uploads/*
+!backend/data/uploads/.gitkeep
+backend/data/temp/*
+!backend/data/temp/.gitkeep
+backend/logs/*
+!backend/logs/.gitkeep
+backend/**/__pycache__/
+backend/**/**/__pycache__/
+backend/**/*.pyc
+backend/**/*.pyo
+backend/**/*.pyd
+backend/.pytest_cache/
+backend/.mypy_cache/
+backend/.venv/
+backend/__init__.cpython-*.pyc
+backend/.DS_Store
+
+# Frontend-specific files
+frontend/node_modules/
+frontend/dist/
+frontend/.venv/
+frontend/.DS_Store
